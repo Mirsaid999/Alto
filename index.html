@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALTO — Приватный сервис для ваших финансовых операций</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="./assets/style/style.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+.burger-btn {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.25s ease, border-color 0.25s ease;
+  z-index: 200;
+}
+.burger-btn:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(46,204,143,0.35);
+}
+.burger-btn span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background: var(--text);
+  border-radius: 2px;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  transform-origin: center;
+}
+
+
+.burger-btn.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.burger-btn.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.burger-btn.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+
+.mobile-menu {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(10,14,13,0.98);
+  backdrop-filter: blur(16px);
+  flex-direction: column;
+  padding: 0 24px 32px;
+  overflow-y: auto;
+}
+.mobile-menu.open { display: flex; }
+
+.mobile-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  flex-shrink: 0;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  margin-bottom: 32px;
+}
+.mobile-menu-logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: 0.5px;
+  color: var(--text);
+}
+.mobile-menu-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text);
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+.mobile-menu-close:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(46,204,143,0.35);
+}
+.mobile-menu-close svg { width: 18px; height: 18px; }
+
+.mobile-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+}
+.mobile-nav a {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-dim);
+  padding: 18px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  transition: color 0.25s ease;
+  display: block;
+}
+.mobile-nav a:hover { color: var(--text); }
+
+.mobile-menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 32px;
+}
+.mobile-menu-actions .btn {
+  width: 100%;
+  justify-content: center;
+  padding: 16px 20px;
+  font-size: 15px;
+  border-radius: 14px;
+}
+
+@media (max-width: 760px) {
+  .burger-btn { display: flex; }
+}
+
+
+.ticker-track {
+  display: flex;
+  gap: 0;
+  width: max-content;
+  animation: ticker 32s linear infinite;
+  will-change: transform;
+}
+.ticker-wrap:hover .ticker-track { animation-play-state: paused; }
+
+
+.logo-strip {
+  display: flex;
+  gap: 0;
+  width: max-content;
+  animation: logoScroll 26s linear infinite;
+  will-change: transform;
+}
+.media-section:hover .logo-strip { animation-play-state: paused; }
+</style>
+</head>
+<body>
+
+<div class="bg-fx">
+  <svg class="fx-line" viewBox="0 0 1920 1080" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M-100,300 C400,150 800,500 1300,250 C1700,80 1900,350 2100,200" stroke="rgba(46,204,143,0.18)" stroke-width="1" fill="none"/>
+    <path d="M-100,500 C400,650 900,350 1400,600 C1750,750 1950,500 2100,650" stroke="rgba(255,255,255,0.05)" stroke-width="1" fill="none"/>
+    <path d="M-100,750 C500,600 1000,900 1500,700 C1800,580 2000,800 2100,720" stroke="rgba(46,204,143,0.10)" stroke-width="1" fill="none"/>
+  </svg>
+</div>
+<div class="noise"></div>
+
+
+<div class="mobile-menu" id="mobileMenu">
+  <div class="mobile-menu-header">
+    <a href="#top" class="mobile-menu-logo" id="mobileMenuLogo">
+      <img src="./assets/icons/LOGO ALTO 1 SVG WHITE.svg" alt="ALTO" style="height:130px; width:auto;">
+    </a>
+    <button class="mobile-menu-close" id="mobileMenuClose" aria-label="Закрыть меню">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+  <nav class="mobile-nav">
+    <a href="#exchange" class="mobile-nav-link">Обмен</a>
+    <a href="#about" class="mobile-nav-link">О сервисе</a>
+    <a href="#security" class="mobile-nav-link">Безопасность</a>
+    <a href="#faq" class="mobile-nav-link">FAQ</a>
+    <a href="#contacts" class="mobile-nav-link">Контакты</a>
+  </nav>
+  <div class="mobile-menu-actions">
+    <a href="#contacts" class="btn btn-primary">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Написать менеджеру
+    </a>
+    <a href="#exchange" class="btn btn-ghost">
+      Открыть счёт
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+</div>
+
+<header id="siteHeader">
+  <div class="wrap nav">
+    <a href="#top" class="logo">
+      <img src="./assets/icons/LOGO ALTO 1 SVG WHITE.svg" alt="">
+    </a>
+    <nav class="navlinks">
+      <a href="#exchange">Обмен</a>
+      <a href="#about">О сервисе</a>
+      <a href="#security">Безопасность</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <div class="nav-right">
+      <button class="lang-switch" id="langBtn">RU / EN</button>
+      <a href="#contacts" class="btn btn-ghost btn-tg btn-sm">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Написать менеджеру
+      </a>
+      <a href="#exchange" class="btn btn-primary btn-sm btn-hide">Открыть счёт</a>
+      <button class="burger-btn" id="burgerBtn" aria-label="Открыть меню">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">PRIVATE BANKING FOR CRYPTO</div>
+      <h1>
+        <span class="line">Приватный </span>
+        <span class="line"> сервис для </span>
+        <span class="line"> ваших </span>
+        <span class="line">финансовых операций</span>
+      </h1>
+      <p class="lead">Обмен криптовалюты от <b>$50 000</b>. Персональный менеджер. Офис в Москва-Сити.</p>
+      <div class="hero-cta">
+        <a href="#exchange" class="btn btn-primary">
+          Открыть счёт
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#contacts" class="btn btn-ghost">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Написать менеджеру
+        </a>
+      </div>
+      <div class="hero-trust">
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22C12 22 20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z" stroke="currentColor" stroke-width="1.8"/></svg>
+          Конфиденциальность и NDA
+        </div>
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 22C16 18 20 14.5 20 10A8 8 0 0 0 4 10C4 14.5 8 18 12 22Z" stroke="currentColor" stroke-width="1.8"/></svg>
+          Офис в Москва-Сити
+        </div>
+        <div class="trust-item">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7V12L15.5 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Менеджер 24/7
+        </div>
+      </div>
+    </div>
+
+    <!-- swap card -->
+    <div class="swap-card" id="exchange">
+      <div class="swap-tabs" id="swapTabs" data-mode="sell">
+        <div class="tab-bg"></div>
+        <button class="active" data-tab="sell">Продаю</button>
+        <button data-tab="buy">Покупаю</button>
+      </div>
+
+      <div class="swap-field">
+        <div class="swap-field-top">
+          <span class="swap-field-label">Отдаёте</span>
+          <div class="coin-pills" id="coinPills">
+            <button class="coin-pill" data-coin="BTC">BTC</button>
+            <button class="coin-pill" data-coin="ETH">ETH</button>
+            <button class="coin-pill active" data-coin="USDT">USDT</button>
+            <button class="coin-pill" data-coin="USDC">USDC</button>
+          </div>
+        </div>
+        <input type="text" class="swap-amount" id="amountFrom" value="10 000" inputmode="numeric">
+      </div>
+
+      <div style="display:flex; justify-content:center; margin:-4px 0;">
+        <div style="width:34px; height:34px; border-radius:50%; background:var(--panel); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; z-index:2; cursor:pointer;" id="swapDirBtn">
+          <svg viewBox="0 0 24 24" fill="none" width="15" height="15" xmlns="http://www.w3.org/2000/svg" style="color:var(--green-bright)"><path d="M7 10L12 15L17 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+
+      <div class="swap-field">
+        <div class="swap-field-top">
+          <span class="swap-field-label">Получаете</span>
+          <div class="coin-pills" id="fiatPills">
+            <button class="coin-pill active" data-fiat="RUB">RUB</button>
+            <button class="coin-pill" data-fiat="USD">USD</button>
+            <button class="coin-pill" data-fiat="EUR">EUR</button>
+            <button class="coin-pill" data-fiat="AED">AED</button>
+          </div>
+        </div>
+        <div class="swap-amount" id="amountTo">747 900</div>
+      </div>
+
+      <div class="swap-rate">
+        <div class="rate-left">
+          <span class="rate-dot"></span>
+          <span id="rateLabel">1 USDT = 74,79 RUB</span>
+        </div>
+        <div class="rate-right">
+          <span id="rateTimer">00:50</span>
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0V11" stroke="currentColor" stroke-width="1.8"/></svg>
+        </div>
+      </div>
+
+      <button class="swap-btn" id="swapSubmit">
+        Обменять
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<div class="ticker-wrap">
+  <div class="ticker-track" id="tickerTrack"></div>
+</div>
+
+<section id="about">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow-sm">О СЕРВИСЕ</span>
+      <h2>Всё для крупной сделки <span class="accent">под одной ответственностью</span></h2>
+      <p>Премиальное позиционирование, физическое присутствие и сильный цифровой сервис в одном месте.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 17L9 11L13 15L21 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7H21V13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Индивидуальный курс</h3>
+        <p>Индивидуальный курс на большие объёмы. Обсуждаем условия лично с каждым клиентом.</p>
+        <a href="#faq" class="more-link">+ Подробнее </a>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0V11" stroke="currentColor" stroke-width="2"/></svg></div>
+        <h3>Фиксация курса</h3>
+        <p>Фиксация курса по заявке в момент подтверждения сделки. Никаких скрытых доплат и изменений.</p>
+        <a href="#faq" class="more-link">+ Подробнее </a>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 16V7a1 1 0 0 1 1-1h9v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 10h4l3 3v3h-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="16.5" r="1.8" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="16.5" r="1.8" stroke="currentColor" stroke-width="1.8"/></svg></div>
+        <h3>Собственная инкассация</h3>
+        <p>Доставим наличные до двери. Бронированный транспорт, охрана, полная конфиденциальность маршрута.</p>
+        <a href="#faq" class="more-link">+ Подробнее </a>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Крипто-консьерж 24/7</h3>
+        <p>Персональный менеджер на связи в Telegram в любое время суток.</p>
+        <a href="#faq" class="more-link">+ Подробнее </a>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 21V8L12 3L20 8V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 21V14H15V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Приватный офис</h3>
+        <p>Абсолютная приватность: личная встреча, персональный менеджер и закрытый кабинет в офисе Москва-Сити.</p>
+        <a href="#faq" class="more-link">+ Подробнее </a>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22C12 22 20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z" stroke="currentColor" stroke-width="2"/><path d="M9 12L11 14L15.5 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Безопасность сделки</h3>
+        <p>Ваша безопасность превыше всего. Видеонаблюдение, верификация контрагентов, NDA.</p>
+        <a href="#faq" class="more-link">+ Подробнее </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow-sm">ПРЕИМУЩЕСТВА</span>
+      <h2>Почему работа с ALTO <span class="accent">удобнее</span></h2>
+    </div>
+    <div class="adv-stack">
+      <div class="adv-row reveal">
+        <div class="adv-text">
+          <span class="adv-tag"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 13L9 17L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Преимущество 1</span>
+          <h3>Крупные объёмы</h3>
+          <p>От $50 000 за сделку, без ограничений сверху.</p>
+        </div>
+        <div class="adv-num mfy">
+          <svg class="corner-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 35L35 5M35 5H15M35 5V25" stroke="#2ecc8f" stroke-width="2"/></svg>
+          <span class="big">$50K+</span>
+        </div>
+      </div>
+
+      <div class="adv-row rev reveal">
+
+        <div class="adv-text">
+          <span class="adv-tag"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 13L9 17L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Преимущество 2</span>
+          <h3>Скорость</h3>
+          <p>Сделка занимает от 15 до 30 минут при личном визите в офис.</p>
+        </div>
+
+                <div class="adv-num mfy">
+          <svg class="corner-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 35L35 5M35 5H15M35 5V25" stroke="#2ecc8f" stroke-width="2"/></svg>
+          <span class="big">&le; 30 мин</span>
+        </div>
+      </div>
+
+      <div class="adv-row reveal">
+        <div class="adv-text">
+          <span class="adv-tag"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 13L9 17L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Преимущество 3</span>
+          <h3>10+ фиатных валют</h3>
+          <p>RUB, USD, EUR, AED и другие валюты под ваш сценарий.</p>
+        </div>
+        <div class="adv-num mfy">
+          <svg class="corner-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 35L35 5M35 5H15M35 5V25" stroke="#2ecc8f" stroke-width="2"/></svg>
+          <span class="big">10+</span>
+        </div>
+      </div>
+
+      <div class="adv-row rev reveal">
+
+        <div class="adv-text">
+          <span class="adv-tag"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 13L9 17L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Преимущество 4</span>
+          <h3>Работа без выходных</h3>
+          <p>Мы на связи 7 дней в неделю.</p>
+        </div>
+                <div class="adv-num mfy">
+          <svg class="corner-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 35L35 5M35 5H15M35 5V25" stroke="#2ecc8f" stroke-width="2"/></svg>
+          <span class="big">24/7</span>
+        </div>
+      </div>
+
+      <div class="adv-row reveal">
+        <div class="adv-text">
+          <span class="adv-tag"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 13L9 17L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg> Преимущество 5</span>
+          <h3>Партнёрская программа</h3>
+          <p>Вознаграждение для агентов и рефералов.</p>
+        </div>
+        <div class="adv-num mfy">
+          <svg class="corner-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 35L35 5M35 5H15M35 5V25" stroke="#2ecc8f" stroke-width="2"/></svg>
+          <span class="big">%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow-sm">КАК МЫ РАБОТАЕМ</span>
+      <h2>Четыре шага до <span class="accent">завершённой сделки</span></h2>
+      <p>Прозрачный процесс: от первого сообщения менеджеру до получения средств.</p>
+    </div>
+    <div class="process-steps reveal" id="processSteps">
+      <div class="process-line" id="processLine"></div>
+      <div class="step active">
+        <div class="step-num">01</div>
+        <h4>Свяжитесь с менеджером</h4>
+        <p>Напишите в Telegram или оставьте заявку. Менеджер ответит в течение 5 минут.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h4>Обсудите условия</h4>
+        <p>Персональный менеджер предложит курс под ваш объём. Курс фиксируется по заявке.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h4>Проведите сделку</h4>
+        <p>Лично в офисе Москва-Сити или с доставкой наличных. От 15 до 30 минут.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <h4>Получите средства</h4>
+        <p>Наличные, перевод на карту или банковский счёт, на ваш выбор.</p>
+      </div>
+    </div>
+    <div class="process-cta reveal">
+      <a href="#exchange" class="btn btn-primary">
+        Начать
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="video-card reveal">
+      <svg class="corner" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M10 90L90 10M90 10H45M90 10V55" stroke="#2ecc8f" stroke-width="2"/></svg>
+      <button class="play-btn" id="playBtn" aria-label="Воспроизвести видео">
+        <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M6 4L20 12L6 20V4Z"/></svg>
+      </button>
+      <p>Интро-видео с представителем ALTO, живое лицо проекта.</p>
+      <p class="sub">(место под ролик от 60 до 90 сек в стилистике бренда)</p>
+    </div>
+  </div>
+</section>
+
+<section id="security">
+  <div class="wrap security-wrap">
+    <svg class="deco-arrow tr" viewBox="0 0 170 170" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 150L150 20M150 20H60M150 20V110" stroke="#2ecc8f" stroke-width="2"/></svg>
+    <svg class="deco-arrow bl" viewBox="0 0 170 170" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M150 20L20 150M20 150H110M20 150V60" stroke="#2ecc8f" stroke-width="2"/></svg>
+    <div class="section-head center reveal title">
+      <span class="eyebrow-sm">БЕЗОПАСНОСТЬ</span>
+      <h2 class="tttile">Сделки за <span class="accent">закрытыми дверями</span></h2>
+      <p>Ваша безопасность превыше всего на каждом этапе работы с капиталом.</p>
+    </div>
+    <div class="sec-grid reveal">
+      <div class="sec-item">
+        <div class="sec-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 21V8L12 3L20 8V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 21V14H15V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span>Охраняемый офис в Москва-Сити с системой видеонаблюдения</span>
+      </div>
+      <div class="sec-item">
+        <div class="sec-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="9" width="16" height="12" rx="2" stroke="currentColor" stroke-width="2"/><path d="M9 9V6a3 3 0 1 1 6 0v3" stroke="currentColor" stroke-width="2"/></svg></div>
+        <span>Закрытые кабинеты для проведения сделок</span>
+      </div>
+      <div class="sec-item">
+        <div class="sec-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="8" r="3.2" stroke="currentColor" stroke-width="2"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <span>Верификация всех контрагентов</span>
+      </div>
+      <div class="sec-item">
+        <div class="sec-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 7.2-2.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <span>NDA по запросу клиента</span>
+      </div>
+      <div class="sec-item">
+        <div class="sec-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0V11" stroke="currentColor" stroke-width="2"/></svg></div>
+        <span>Шифрование всех коммуникаций</span>
+      </div>
+      <div class="sec-item">
+        <div class="sec-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22C12 22 20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z" stroke="currentColor" stroke-width="2"/></svg></div>
+        <span>Собственная служба безопасности</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <span class="eyebrow-sm">ДОВЕРИЕ</span>
+      <h2 >Почему нас выбирают <span class="accent">частные инвесторы</span> и лидеры рынка</h2>
+    </div>
+    <div class="stats-grid reveal">
+      <div class="stat-card"><div class="stat-num" data-count="500" data-suffix="+">0</div><div class="stat-label">постоянных клиентов</div></div>
+      <div class="stat-card"><div class="stat-num" data-count="3" data-suffix=" года">0</div><div class="stat-label">на рынке</div></div>
+      <div class="stat-card"><div class="stat-num" data-count="0" data-suffix="">0</div><div class="stat-label">инцидентов безопасности</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="contacts">
+  <div class="wrap contact-wrap">
+    <div class="reveal">
+      <span class="eyebrow-sm">КОНТАКТЫ</span>
+      <h2 style="font-size:clamp(28px,3.6vw,42px); font-weight:800; letter-spacing:-1px; margin-bottom:18px;">Офис в<br><span style="color:var(--green);">Москва-Сити</span></h2>
+      <p style="color:var(--text-dim); font-size:16px; line-height:1.65; max-width:420px;">Личные встречи и сделки проходят в охраняемом офисе. Точный адрес и номер кабинета сообщает персональный менеджер.</p>
+      <div class="contact-feats">
+        <div class="contact-feat">
+          <div class="sec-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 22C16 18 20 14.5 20 10A8 8 0 0 0 4 10C4 14.5 8 18 12 22Z" stroke="currentColor" stroke-width="1.8"/></svg></div>
+          <span>Москва, деловой центр «Москва-Сити»</span>
+        </div>
+        <div class="contact-feat">
+          <div class="sec-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7V12L15.5 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <span>По предварительной записи, 7 дней в неделю</span>
+        </div>
+        <div class="contact-feat">
+          <div class="sec-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 22C12 22 20 18 20 12V5L12 2L4 5V12C4 18 12 22 12 22Z" stroke="currentColor" stroke-width="1.8"/></svg></div>
+          <span>Охраняемый вход, видеонаблюдение, закрытые кабинеты</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:14px;">
+        <a href="https://yandex.ru/maps" target="_blank" rel="noopener" class="btn btn-primary">
+          Открыть в Яндекс.Картах
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 17L17 7M17 7H7M17 7V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#contacts" class="btn btn-ghost">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Написать менеджеру
+        </a>
+      </div>
+    </div>
+
+    <div class="map-card reveal">
+      <div class="map-bg"></div>
+      <svg class="map-svg" viewBox="0 0 600 440" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,200 C100,180 180,260 260,230 C340,200 400,90 480,70 C520,60 560,90 600,80" stroke="rgba(255,255,255,0.08)" stroke-width="14" fill="none"/>
+        <path d="M0,260 C120,230 220,320 320,300 C420,280 480,200 600,220" stroke="rgba(46,204,143,0.12)" stroke-width="22" fill="none"/>
+        <path d="M260,0 L280,440" stroke="rgba(255,255,255,0.05)" stroke-width="3"/>
+        <path d="M0,160 L600,140" stroke="rgba(255,255,255,0.04)" stroke-width="2"/>
+        <path d="M0,330 L600,350" stroke="rgba(255,255,255,0.04)" stroke-width="2"/>
+        <circle cx="120" cy="120" r="2.5" fill="rgba(255,255,255,0.3)"/>
+        <circle cx="480" cy="110" r="2.5" fill="rgba(255,255,255,0.3)"/>
+        <circle cx="150" cy="340" r="2.5" fill="rgba(255,255,255,0.3)"/>
+        <circle cx="500" cy="330" r="2.5" fill="rgba(255,255,255,0.3)"/>
+      </svg>
+      <div class="map-corner-logo">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 19L19 5M19 5H8M19 5V16" stroke="#2ecc8f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        ALTO
+      </div>
+      <div class="map-marker"></div>
+      <div class="map-tag"><b>Москва-Сити +5</b><small>Достопримечательность</small></div>
+      <div class="map-pin-card">
+        <div class="sec-icon"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 22C16 18 20 14.5 20 10A8 8 0 0 0 4 10C4 14.5 8 18 12 22Z" stroke="currentColor" stroke-width="1.8"/></svg></div>
+        <div><b>ALTO · Москва-Сити</b><small>Точный адрес сообщает персональный менеджер</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="media-section">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <span class="eyebrow-sm">МЕДИА</span>
+      <h2>Медиа и партнёры <span class="accent">о нас</span></h2>
+    </div>
+  </div>
+  <div class="logo-strip" id="logoStrip"></div>
+  
+</section>
+
+<section id="faq">
+  <div class="wrap faq-wrap">
+    <div class="faq-aside reveal">
+      <span class="eyebrow-sm">FAQ</span>
+      <h2 style="font-size:clamp(28px,3.4vw,42px); font-weight:800; letter-spacing:-1px; margin-bottom:18px;">Частые <span style="color:var(--green);">вопросы</span></h2>
+      <p style="color:var(--text-dim); font-size:15.5px; line-height:1.6;">Не нашли ответ? Персональный менеджер на связи в Telegram 24/7.</p>
+    </div>
+    <div class="faq-list reveal" id="faqList">
+      <div class="faq-item open">
+        <button class="faq-q"><span>Какой минимальный объём сделки?</span><span class="faq-icon"></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Мы работаем с объёмами от $50 000 за сделку. Ограничений сверху нет.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Как происходит фиксация курса?</span><span class="faq-icon"></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Курс фиксируется по заявке в момент подтверждения сделки и остаётся неизменным до её завершения — никаких скрытых доплат.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Можно ли получить наличные с доставкой?</span><span class="faq-icon"></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Да, у нас собственная инкассация: бронированный транспорт, охрана и полная конфиденциальность маршрута до вашей двери.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Как работает верификация?</span><span class="faq-icon"></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Перед сделкой мы проверяем всех контрагентов согласно внутренним процедурам безопасности и, при необходимости, подписываем NDA.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Какие криптовалюты вы принимаете?</span><span class="faq-icon"></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Работаем с BTC, ETH, USDT и USDC. Под крупные объёмы возможны индивидуальные условия по другим активам.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Можно ли провести сделку без визита в офис?</span><span class="faq-icon"></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Да, часть сделок можно провести удалённо с доставкой средств. Детали обсуждаются с персональным менеджером.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Как связаться с менеджером?</span><span class="faq-icon"></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Напишите в Telegram @alto_manager или оставьте заявку на сайте — менеджер ответит в течение 5 минут.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q"><span>Работаете ли вы с юридическими лицами?</span><span class="faq-icon"></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Да, мы работаем как с физическими, так и с юридическими лицами. Условия для компаний обсуждаются индивидуально.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="cta-banner reveal">
+      <svg class="deco-arrow tr" style="top:24px; right:30px; width:120px; height:120px;" viewBox="0 0 170 170" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 150L150 20M150 20H60M150 20V110" stroke="#2ecc8f" stroke-width="2"/></svg>
+      <svg class="deco-arrow bl" style="bottom:24px; left:30px; width:120px; height:120px;" viewBox="0 0 170 170" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M150 20L20 150M20 150H110M20 150V60" stroke="#2ecc8f" stroke-width="2"/></svg>
+      <h2>Ваш приватный<span class="accent">финансовый сервис</span></h2>
+      <p>Свяжитесь с персональным менеджером, обсудим ваши условия.</p>
+      <div class="cta-actions">
+        <a href="#contacts" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Написать в Telegram
+        </a>
+        <a href="#exchange" class="btn btn-ghost">Оставить заявку</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#top">
+          <img height="200px" width="200px" src="./assets/icons/LOGO ALTO 1 SVG WHITE.svg" alt="">
+        </a>
+        <p>Приватная платформа для работы с цифровыми активами. Право находиться выше: в качестве, ответственности и доверии.</p>
+        <div class="footer-contact">
+          <div><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 22C16 18 20 14.5 20 10A8 8 0 0 0 4 10C4 14.5 8 18 12 22Z" stroke="currentColor" stroke-width="1.8"/></svg> Москва-Сити</div>
+          <a href="https://t.me/alto_manager" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Telegram @alto_manager</a>
+          <a href="mailto:hello@altoex.io"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3 7L12 13L21 7" stroke="currentColor" stroke-width="1.8"/></svg> hello@altoex.io</a>
+          <a href="tel:+70000000000"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8"/></svg> +7 (000) 000-00-00</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Компания</h5>
+        <ul>
+          <li><a href="#about">О нас</a></li>
+          <li><a href="#about">Команда</a></li>
+          <li><a href="#contacts">Контакты</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Обмен</h5>
+        <ul>
+          <li><a href="#exchange">Обмен USDT/RUB</a></li>
+          <li><a href="#exchange">Обмен BTC/RUB</a></li>
+          <li><a href="#exchange">Обмен ETH/RUB</a></li>
+          <li><a href="#exchange">Калькулятор</a></li>
+          <li><a href="#exchange">Курсы валют</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5>Информация</h5>
+        <ul>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#faq">Блог</a></li>
+          <li><a href="#faq">Правовая информация</a></li>
+          <li><a href="#faq">Политика конфиденциальности</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 ALTO. Все права защищены.</span>
+      <div class="footer-bottom-links">
+        <a href="#faq">Политика конфиденциальности</a>
+        <a href="#faq">Пользовательское соглашение</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<button class="totop" id="toTop" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 19V5M5 12L12 5L19 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+<script src="./assets/js/script.js"></script>
+
+</body>
+</html>
